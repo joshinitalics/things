@@ -118,7 +118,34 @@ input[type=range]{accent-color:#4f46e5;cursor:pointer}
 
 <script>
 const $ = id => document.getElementById(id);
-const SAMPLE = `Boustrophedon is a style of writing in which alternate lines of writing are reversed, with letters also written in reverse, mirror-style. This is in contrast to modern European languages, where lines always begin on the same side, usually the left.\n\nThe original term comes from the Ancient Greek word meaning “turning like oxen in plowing”. Meanwhile, Rapid Serial Visual Presentation (RSVP) eliminates eye movement entirely by flashing one word at a time in a single fixed focal point, allowing readers to process text at remarkable speeds without saccadic delays.`;
+const SAMPLE = `So I lived all alone, without anyone I could really talk to, until I had to
+make a crash landing in the Sahara Desert six years ago. Something in my
+plane's engine had broken. Since I had neither a mechanic nor passengers in the
+plane with me, I was preparing to undertake the difficult repair job by myself.
+For me it was a matter of life or death: I had only enough drinking water for
+eight days.
+The first night, then, I went to sleep on the sand a thousand miles from any
+inhabited country. I was more isolated than a man shipwrecked on a raft in the
+middle of the ocean. So you can imagine my surprise when I was awakened at
+daybreak by a funny little voice saying, "Please..." draw me a sheep...
+"What?"
+"Draw me a sheep..."
+I leaped up as if I had been struck by lightning. I rubbed my eyes hard. I
+stared. And I saw an extraordinary little fellow staring back at me very seriously.
+Here is the best portrait 1 managed to make of him, later on.
+But of course my drawing is much less attractive than my model. This is
+not my fault. My career as a painter was discouraged at the age of six by the
+grown-ups, and I had never learned to draw anything except boa constrictors,
+outside and inside.
+So I stared wide-eyed at this apparition. Don't forget that I was a thousand
+miles from any inhabited territory. Yet this little fellow seemed to be neither lost
+nor dying of exhaustion, hunger, or thirst; nor did he seem scared to death. There
+was nothing in his appearance that suggested a child lost in the middle of the
+desert a thousand miles from any inhabited territory.
+When I finally managed to speak, I asked him, "But... what are you doing
+here?"
+And then he repeated, very slowly and very seriously, "Please... draw me a
+sheep..."`;
 const S = {mode:'rsvp', text:'', tokens:[], ends:[], starts:[], i:0, playing:false, wpm:250, t:null, fs:20, view:false};
 const ABBR = new Set('mr mrs ms dr prof sr jr st vs etc e.g i.e u.s u.k fig no approx inc ltd co'.split(' '));
 const CLOSE = `["'”’)\\]]*`;
