@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reader — RSVP &amp; Boustrophedon</title>
+<script type="text/javascript" nonce="c200c352be4047e683d75ba6c22" src="//local.adguard.org?ts=1796220632742&amp;type=content-script&amp;dmn=3d6eecd5-c4db-4740-b50b-e986a5386ef9.frame.claudeusercontent.com&amp;url=https%3A%2F%2F3d6eecd5-c4db-4740-b50b-e986a5386ef9.frame.claudeusercontent.com%2F_f%2F1796221131-86b2%2F_src%2Findex.html%3F__frame_t%3Dt4t6Spp1fTHmJbdoMiFebUD9.4a849f15-511b-4bea-bac2-17a7b48ed346.524e9726-5d9d-4978-b8de-59472bc57440.1796224732&amp;app=chrome.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script><script type="text/javascript" nonce="c200c352be4047e683d75ba6c22" src="//local.adguard.org?ts=1796220632742&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--soft:#f1f5f9;--acc:#4f46e5;--wbg:#fffbeb;--wln:#fde68a;--wink:#92400e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#020617;--card:#0f172a;--ink:#f1f5f9;--mute:#94a3b8;--line:#1e293b;--soft:#1e293b;--acc:#818cf8;--wbg:#451a03;--wln:#92400e;--wink:#fde68a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#020617;--card:#0f172a;--ink:#f1f5f9;--mute:#94a3b8;--line:#1e293b;--soft:#1e293b;--acc:#818cf8;--wbg:#451a03;--wln:#92400e;--wink:#fde68a;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:30}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:56rem;margin:0 auto;padding:.9rem 1rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:.75rem;align-items:center}
+.logo{width:36px;height:36px;border-radius:10px;background:#4f46e5;color:#fff;display:grid;place-items:center}
+h1{margin:0;font-size:1.25rem;letter-spacing:-.01em;line-height:1.2}
+.sub{margin:0;font-size:.75rem;color:var(--mute)}
+.tabs{display:flex;padding:4px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.tab{border:0;background:none;color:var(--mute);font:600 .875rem Inter,sans-serif;padding:.5rem 1rem;border-radius:9px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--card);color:var(--acc);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+main{flex:1;width:100%;max-width:56rem;margin:0 auto;padding:2rem 1rem;display:flex;flex-direction:column;gap:1.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.5rem;box-shadow:0 1px 2px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:1.25rem}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.mute{color:var(--mute);font-size:.75rem}
+.btn{border:0;border-radius:12px;padding:.65rem 1.1rem;font:600 .875rem Inter,sans-serif;cursor:pointer;background:var(--soft);color:var(--ink)}
+.btn:hover{filter:brightness(.95)}
+.btn.sm{padding:.35rem .7rem;font-size:.75rem;border-radius:8px}
+.btn.pri{background:#4f46e5;color:#fff}
+.btn.pri:hover{background:#4338ca;filter:none}
+:is(.btn,.tab,input):focus-visible,textarea:focus{outline:2px solid var(--acc);outline-offset:2px}
+textarea{width:100%;min-height:9rem;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:1rem;font:inherit}
+.toast{background:var(--wbg);border:1px solid var(--wln);color:var(--wink);border-radius:12px;padding:.9rem 1rem;font-size:.875rem;display:flex;justify-content:space-between;gap:1rem}
+.toast button{background:none;border:0;color:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
+.stage{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:16px;--fs:clamp(2rem,10vw,3.25rem);display:grid;align-items:center;height:calc(var(--fs)*1.25 + 5.5rem);padding:0 .5rem;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.06)}
+.stage::before,.stage::after{content:"";position:absolute;left:50%;width:2px;height:12px;margin-left:-1px;background:var(--acc);opacity:.5;border-radius:2px}
+.stage::before{top:0}.stage::after{bottom:0}
+.orp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;font-weight:700;letter-spacing:-.02em;white-space:pre;user-select:none;font-size:var(--fs);line-height:1.25;transform:scale(var(--s,1))}
+.orp .l{display:flex;justify-content:flex-end}.orp .p{color:var(--acc)}
+input[type=range]{accent-color:#4f46e5;cursor:pointer}
+#seek{width:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;padding-top:1rem;border-top:1px solid var(--line)}
+.grp{display:flex;gap:.5rem;align-items:center}
+#play{min-width:7rem}
+#bsd{font-family:Merriweather,Georgia,serif;line-height:1.9;overflow:hidden}
+.para{margin:0 0 1.25rem}
+.ln{white-space:nowrap;text-align:justify;text-align-last:justify}
+.ln.end{text-align-last:left}
+.ln.rev.end{text-align-last:right}
+.mc{display:inline-block;transform:scaleX(-1)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+    <div><h1>Reader</h1><p class="sub">Experimental reading modes</p></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tab-rsvp" role="tab" aria-selected="true" onclick="setMode('rsvp')">RSVP</button>
+    <button class="tab" id="tab-bsd" role="tab" aria-selected="false" onclick="setMode('bsd')">BSD</button>
+  </div>
+</div></header>
+
+<main>
+  <div id="toast" class="toast" role="alert" hidden><span id="toast-msg"></span><button onclick="$('toast').hidden=true">Dismiss</button></div>
+
+  <section id="input" class="card">
+    <div class="row">
+      <label for="src" style="font-weight:600;font-size:.875rem">Passage to read</label>
+      <div class="grp"><button class="btn sm" onclick="loadSample()">Load sample</button><button class="btn sm" onclick="clearText()">Clear</button></div>
+    </div>
+    <textarea id="src" placeholder="Paste or type your passage here…"></textarea>
+    <div class="row">
+      <span id="stats" class="mute mono"></span>
+      <button class="btn pri" onclick="start()">Launch reader ▸</button>
+    </div>
+  </section>
+
+  <section id="rsvp-s" class="card" hidden>
+    <div class="row mute">
+      <button class="btn sm" onclick="edit()">← Edit text</button>
+      <span style="font-weight:600">Rapid Serial Visual Presentation</span>
+      <span class="mono"><span id="sent"></span> · <span id="prog"></span></span>
+    </div>
+    <div class="stage" aria-live="off">
+      <div class="orp" id="orp"><span class="l" id="wl"></span><span class="p" id="wp">Ready</span><span class="r" id="wr"></span></div>
+    </div>
+    <input id="seek" type="range" min="0" max="0" value="0" aria-label="Seek" oninput="seek(this.value)">
+    <div class="ctl">
+      <div class="grp">
+        <button class="btn" onclick="jump(-1)" title="Previous sentence (←)">‹ Sentence</button>
+        <button class="btn pri" id="play" onclick="toggle()" title="Play / pause (Space)">Play</button>
+        <button class="btn" onclick="jump(1)" title="Next sentence (→)">Sentence ›</button>
+      </div>
+      <div class="grp">
+        <label for="wpm" class="mute" style="text-transform:uppercase;font-weight:600;letter-spacing:.05em">Speed</label>
+        <input id="wpm" type="range" min="50" max="800" step="10" value="250" oninput="setWpm(this.value)">
+        <span id="wpm-out" class="mono" style="font-weight:700;color:var(--acc);min-width:4.5rem;text-align:right"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="bsd-s" class="card" hidden>
+    <div class="row">
+      <button class="btn sm" onclick="edit()">← Edit text</button>
+      <span class="mute" style="font-weight:600;text-transform:uppercase;letter-spacing:.05em">Boustrophedon</span>
+      <div class="grp"><button class="btn sm" aria-label="Decrease font size" onclick="fontSize(-2)">−</button><button class="btn sm" aria-label="Increase font size" onclick="fontSize(2)">+</button></div>
+    </div>
+    <div id="bsd"></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const SAMPLE = `Boustrophedon is a style of writing in which alternate lines of writing are reversed, with letters also written in reverse, mirror-style. This is in contrast to modern European languages, where lines always begin on the same side, usually the left.\n\nThe original term comes from the Ancient Greek word meaning “turning like oxen in plowing”. Meanwhile, Rapid Serial Visual Presentation (RSVP) eliminates eye movement entirely by flashing one word at a time in a single fixed focal point, allowing readers to process text at remarkable speeds without saccadic delays.`;
+const S = {mode:'rsvp', text:'', tokens:[], ends:[], starts:[], i:0, playing:false, wpm:250, t:null, fs:20, view:false};
+const ABBR = new Set('mr mrs ms dr prof sr jr st vs etc e.g i.e u.s u.k fig no approx inc ltd co'.split(' '));
+const CLOSE = `["'”’)\\]]*`;
+
+// ---------- persistence (per-viewer, best effort) ----------
+function save(){ try{ localStorage.setItem('reader', JSON.stringify({text:$('src').value, wpm:S.wpm, fs:S.fs, mode:S.mode})); }catch(e){} }
+function restore(){ try{ return JSON.parse(localStorage.getItem('reader')||'null'); }catch(e){ return null; } }
+
+// ---------- text processing ----------
+function isEnd(tok){
+  const m = tok.match(new RegExp(`^(.*?)([.!?…]+)${CLOSE}$`));
+  if(!m) return false;
+  if(/[!?…]/.test(m[2]) || m[2].length > 1) return true;
+  const stem = m[1].toLowerCase();
+  return !(ABBR.has(stem) || /^[a-z]$/.test(stem));   // "Dr.", "e.g.", "J." are not sentence ends
+}
+function clean(t){
+  t = t.replace(/\r\n?/g,'\n').replace(/([a-z])-[ \t]*\n[ \t]*([a-z])/g,'$1$2'); // de-hyphenate within a paragraph only
+  const out = [];
+  for(const block of t.split(/\n{2,}/)){
+    const lines = block.split('\n').map(l=>l.trim()).filter(Boolean);
+    if(!lines.length) continue;
+    let cur = lines[0];
+    for(const nx of lines.slice(1)){
+      if(new RegExp(`[.!?]${CLOSE}$`).test(cur) && /^["'“‘(\[]*[A-Z0-9]/.test(nx)){ out.push(cur); cur = nx; }
+      else cur += ' ' + nx;
+    }
+    out.push(cur);
+  }
+  return out.map(p=>p.replace(/[ \t]+/g,' ')).join('\n\n');
+}
+function parse(raw){
+  const text = clean(raw).trim();
+  const tokens = text ? text.split(/\s+/) : [];
+  const ends = tokens.map(isEnd);
+  const starts = tokens.length ? [0] : [];
+  ends.forEach((e,k)=>{ if(e && k < tokens.length-1) starts.push(k+1); });
+  return {text, tokens, ends, starts};
+}
+function stats(){
+  const {tokens, starts} = parse($('src').value);
+  $('stats').textContent = `${tokens.length} word${tokens.length===1?'':'s'} • ${starts.length} sentence${starts.length===1?'':'s'}`;
+  save();
+}
+function toast(m){ $('toast-msg').textContent = m; $('toast').hidden = false; }
+function loadSample(){ $('src').value = SAMPLE; $('toast').hidden = true; stats(); }
+function clearText(){ $('src').value = ''; stats(); $('src').focus(); }
+
+// ---------- views ----------
+function render(){
+  $('input').hidden = S.view;
+  $('rsvp-s').hidden = !(S.view && S.mode==='rsvp');
+  $('bsd-s').hidden = !(S.view && S.mode==='bsd');
+  if(!S.view) return;
+  if(S.mode==='rsvp') rsvp();
+  else { bsd(); document.fonts && document.fonts.load('400 20px Merriweather').then(()=>{ if(S.view && S.mode==='bsd') bsd(); }); }
+}
+function setMode(m){
+  pause(); S.mode = m;
+  for(const k of ['rsvp','bsd']) $('tab-'+k).setAttribute('aria-selected', String(k===m));
+  save(); render();
+}
+function start(){
+  if(!$('src').value.trim()){ toast('Please enter or paste a passage before launching the reader.'); return; }
+  $('toast').hidden = true;
+  Object.assign(S, parse($('src').value), {i:0, view:true});
+  render();
+}
+function edit(){ pause(); S.view = false; render(); }
+
+// ---------- RSVP ----------
+function orpIdx(w){
+  const lead = w.search(/[\p{L}\p{N}]/u);
+  if(lead < 0) return 0;
+  const n = (w.slice(lead).match(/^[\p{L}\p{N}'’-]*/u)||[''])[0].length;
+  return lead + (n<2 ? 0 : n<6 ? 1 : n<10 ? 2 : n<14 ? 3 : 4);
+}
+// Fit by transform, not font-size: scaling never changes layout, so the stage height stays constant.
+// Measure the real pixel width of each side of the pivot and shrink only as far as needed.
+const fcv = document.createElement('canvas').getContext('2d');
+function fit(pre, pv, post){
+  const el = $('orp'); if(!el.clientWidth) return;
+  const cs = getComputedStyle(el);
+  fcv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const side = Math.max(fcv.measureText(pre).width, fcv.measureText(post).width) * 1.04;
+  const half = el.clientWidth / 2 - fcv.measureText(pv).width / 2;
+  el.style.setProperty('--s', side > half && side > 0 ? half / side : 1);
+}
+function rsvp(){
+  const n = S.tokens.length; if(!n) return;
+  S.i = Math.max(0, Math.min(S.i, n-1));
+  const w = S.tokens[S.i], o = orpIdx(w);
+  const pre = w.slice(0,o), post = w.slice(o+1);
+  $('wl').textContent = pre; $('wp').textContent = w.charAt(o); $('wr').textContent = post;
+  fit(pre, w.charAt(o), post);
+  $('seek').max = n-1; $('seek').value = S.i;
+  $('prog').textContent = `${S.i+1} / ${n}`;
+  let s = 0; while(s+1 < S.starts.length && S.starts[s+1] <= S.i) s++;
+  $('sent').textContent = `Sentence ${s+1} / ${S.starts.length}`;
+}
+// Base time covers up to 6 letters; longer words add 10% per extra letter. Sentence end ×2, clause break ×1.5.
+function dur(k){
+  const w = S.tokens[k];
+  const n = (w.match(/[\p{L}\p{N}]/gu)||[]).length || w.length;
+  const p = S.ends[k] ? 2 : new RegExp(`[,:;–—]${CLOSE}$`).test(w) ? 1.5 : 1;
+  return 60000 / S.wpm * (1 + Math.max(0, n-6)*0.1) * p;
+}
+function tick(){
+  clearTimeout(S.t); if(!S.playing) return;
+  S.t = setTimeout(()=>{
+    if(S.i < S.tokens.length-1){ S.i++; rsvp(); tick(); } else pause();
+  }, dur(S.i));
+}
+function play(){ if(!S.tokens.length) return; S.playing = true; $('play').textContent = 'Pause'; tick(); }
+function pause(){ S.playing = false; clearTimeout(S.t); $('play').textContent = 'Play'; }
+function toggle(){
+  if(S.playing) return pause();
+  if(S.i >= S.tokens.length-1){ S.i = 0; rsvp(); }
+  play();
+}
+function setWpm(v){
+  S.wpm = Math.max(50, Math.min(800, parseInt(v,10)||250));
+  $('wpm').value = S.wpm; $('wpm-out').textContent = S.wpm + ' WPM'; save();
+  if(S.playing) tick();
+}
+function seek(v){ S.i = parseInt(v,10)||0; rsvp(); if(S.playing) tick(); }
+function jump(dir){
+  if(!S.starts.length) return;
+  let t;
+  if(dir < 0){ t = 0; for(let k=S.starts.length-1; k>=0; k--) if(S.starts[k] < S.i){ t = S.starts[k]; break; } }
+  else { t = S.tokens.length-1; for(const s of S.starts) if(s > S.i){ t = s; break; } }
+  S.i = t; rsvp(); if(S.playing) tick();
+}
+
+// ---------- Boustrophedon ----------
+// Greedy line-breaking via canvas metrics. On odd lines the order of words and punctuation is reversed,
+// while the letters inside each word keep their normal order.
+const MIRROR = {'(':')',')':'(','[':']',']':'[','{':'}','}':'{','<':'>','>':'<','“':'”','”':'“','‘':'’','’':'‘','«':'»','»':'«'};
+const flipPunct = s => [...s].reverse().map(c => MIRROR[c] || c).join('');
+function revWord(w){
+  const m = w.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/su);
+  return flipPunct(m[3]) + m[2] + flipPunct(m[1]);   // trailing punctuation moves to the front, leading to the back
+}
+const cv = document.createElement('canvas').getContext('2d');
+function bsd(){
+  const box = $('bsd'), W = box.clientWidth - 2;
+  if(W <= 0 || !S.text) return;
+  box.style.fontSize = S.fs + 'px';
+  const cs = getComputedStyle(box);
+  cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const frag = document.createDocumentFragment();
+  let rev = false;   // direction of the current line; the first paragraph starts LTR
+  for(const para of S.text.split(/\n{2,}/)){
+    const words = para.split(/\s+/).filter(Boolean);
+    if(!words.length) continue;
+    const p = document.createElement('p'); p.className = 'para';
+    let line = [];
+    const emit = last => {
+      const d = document.createElement('div');
+      d.className = 'ln' + (rev ? ' rev' : '') + (last || line.length < 2 ? ' end' : '');
+      if(rev){
+        // reversed line: wrap each comma in a span so its glyph can be mirrored (the character itself stays ",")
+        line.slice().reverse().map(revWord).join(' ').split(/([,;:?!¿¡])/).forEach((s,k) => {
+          if(k % 2){ const c = document.createElement('span'); c.className = 'mc'; c.textContent = s; d.append(c); } else d.append(s);
+          
+        });
+      } else d.textContent = line.join(' ');
+      p.append(d); if(!last) rev = !rev;
+    };
+    for(const w of words){
+      if(line.length && cv.measureText([...line, w].join(' ')).width > W){ emit(false); line = [w]; }
+      else line.push(w);
+    }
+    if(line.length){
+      emit(true);
+      // Where did the eye finish? An LTR line ends w from the left edge, an RTL line ends w from the right edge.
+      // Finished in the left half -> next paragraph starts LTR; right half -> RTL.
+      const w = cv.measureText(line.join(' ')).width;
+      rev = (rev ? W - w : w) >= W / 2;
+    }
+    frag.append(p);
+  }
+  box.replaceChildren(frag);
+}
+function fontSize(d){ S.fs = Math.max(14, Math.min(34, S.fs + d)); save(); bsd(); }
+
+// ---------- events ----------
+$('src').addEventListener('input', stats);
+$('seek').addEventListener('change', () => $('seek').blur());
+addEventListener('keydown', e => {
+  if(!S.view || S.mode !== 'rsvp') return;
+  const tag = document.activeElement && document.activeElement.tagName;
+  if(tag === 'TEXTAREA' || tag === 'INPUT') return;
+  if(e.code === 'Space'){ if(tag === 'BUTTON') return; e.preventDefault(); toggle(); }
+  else if(e.code === 'ArrowLeft'){ e.preventDefault(); jump(-1); }
+  else if(e.code === 'ArrowRight'){ e.preventDefault(); jump(1); }
+  else if(e.code === 'ArrowUp' || e.code === 'ArrowDown'){ e.preventDefault(); setWpm(S.wpm + (e.code === 'ArrowUp' ? 10 : -10)); }
+});
+let rt; addEventListener('resize', () => { if(!S.view) return; clearTimeout(rt); rt = setTimeout(S.mode === 'bsd' ? bsd : rsvp, 80); });
+
+// ---------- init ----------
+const saved = restore();
+$('src').value = saved && saved.text ? saved.text : SAMPLE;
+if(saved){ S.fs = saved.fs || S.fs; S.wpm = saved.wpm || S.wpm; if(saved.mode) setMode(saved.mode); }
+setWpm(S.wpm); stats();
+document.fonts && document.fonts.ready.then(() => { if(S.view && S.mode === 'rsvp') rsvp(); });
+</script>
+</body>
+</html>
